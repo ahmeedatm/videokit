@@ -1,0 +1,14 @@
+{
+  "name": "tugna",
+  "description": "tugna: HTML video for coding agents",
+  "owner": {
+    "name": "Ahmed Atmane"
+  },
+  "plugins": [
+    {
+      "name": "tugna",
+      "source": "./claude",
+      "description": "HTML video with HyperFrames for coding agents: compose, add media, narrate, render"
+    }
+  ]
+}

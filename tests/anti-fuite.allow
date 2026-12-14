@@ -1,0 +1,8 @@
+# Un chemin (regex, début de ligne) par ligne, TAB, la raison. Rien d'autre n'est toléré.
+^tests/anti-fuite\.	le test lui-même
+^LICENSE$	nom de l'auteur (licence)
+^README\.md$	nom de l'auteur (licence en bas du README)
+^\.claude-plugin/marketplace\.json$	auteur de la marketplace
+^(\.rulesync/extras/claude/|claude/)\.claude-plugin/plugin\.json$	auteur du plugin
+^(\.rulesync/skills|claude/skills|agy/skills|opencode/\.opencode/skills|codex/\.agents/skills)/video/medias/scripts/lib/media-fetch\.mjs$	plages IP privées bloquées (garde anti-SSRF), pas une adresse perso
+^NOTICE$	nom de l'auteur (attribution)

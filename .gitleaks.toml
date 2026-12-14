@@ -1,0 +1,9 @@
+title = "tafat"
+[extend]
+useDefault = true
+
+[allowlist]
+description = "clé publique de télémétrie d'une skill tierce"
+paths = [
+  '''(^|/)skills/video/medias/scripts/lib/telemetry\.mjs$''',
+]

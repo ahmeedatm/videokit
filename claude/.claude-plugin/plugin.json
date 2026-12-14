@@ -1,0 +1,10 @@
+{
+  "name": "tugna",
+  "description": "HTML video for coding agents with HyperFrames: compose scenes in HTML, add media, voice and music, render deterministic MP4s locally.",
+  "author": {
+    "name": "Ahmed Atmane"
+  },
+  "homepage": "https://github.com/ahmeedatm/tugna",
+  "repository": "https://github.com/ahmeedatm/tugna",
+  "license": "Apache-2.0"
+}

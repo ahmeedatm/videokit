@@ -1,0 +1,6 @@
+tugna
+Copyright 2026 Ahmed Atmane
+
+skills/video adapts the HyperFrames agent skills (hyperframes, hyperframes-cli, hyperframes-registry, media-use)
+from https://github.com/heygen-com/hyperframes, licensed under the Apache License 2.0.
+Changes: the four skills were merged into one entry point with sub-guides, and the text was translated to French.
