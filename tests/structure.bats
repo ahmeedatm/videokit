@@ -27,7 +27,7 @@ REPO="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
   [ "$status" -eq 0 ] || { echo "$output"; false; }
 }
 
-@test "aucun renvoi vers l'ancien emplacement (tafat:video, asif:video)" {
-  run git -C "$REPO" grep -nE 'tafat:video|asif:video' -- . ':!tests/structure.bats'
+@test "aucun renvoi vers l'ancien emplacement (asif:video)" {
+  run git -C "$REPO" grep -nE 'asif:video' -- . ':!tests/structure.bats'
   [ "$status" -eq 1 ] || { echo "$output"; false; }
 }

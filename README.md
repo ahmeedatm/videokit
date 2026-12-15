@@ -46,8 +46,7 @@ file            captions         checked
 ### Other CLIs
 
 The generated outputs (`agy/`, `opencode/`, `codex/`) can be used directly; `rapport-generation.md` lists what each
-CLI cannot receive. videokit is a companion of [agentkit](https://github.com/ahmeedatm/agentkit) and
-[designkit](https://github.com/ahmeedatm/designkit) (design loop).
+CLI cannot receive. videokit is a companion of [agentkit](https://github.com/ahmeedatm/agentkit).
 
 ## Development
 
