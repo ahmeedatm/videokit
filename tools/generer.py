@@ -7,7 +7,7 @@
 claude/  : copie fidèle (skills, agents, workflows, hooks, règles, scripts, styles) : rulesync 46 perd `tools:` et
            `color:` des agents Claude, on ne lui confie donc pas ce plugin (jalon 0, repli prévu).
 autres   : rulesync (antigravity-plugin, opencode, codexcli) sur un arbre d'entrée où ${CLAUDE_PLUGIN_ROOT} vaut
-           le chemin stable ~/.local/share/tugna. Une fonction absente d'une CLI est sautée et listée dans
+           le chemin stable ~/.local/share/videokit. Une fonction absente d'une CLI est sautée et listée dans
            rapport-generation.md. Python 3.9+, bibliothèque standard seule + rulesync.
 """
 import filecmp
@@ -22,7 +22,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 SRC = RACINE / ".rulesync"
 EXTRAS = SRC / "extras" / "claude"
-STABLE = "~/.local/share/tugna"
+STABLE = "~/.local/share/videokit"
 SORTIES = ("claude", "agy", "opencode", "codex")
 CIBLES = {"agy": ("antigravity-plugin", "rules,subagents,skills"),
           "opencode": ("opencode", "rules,subagents,skills"),
@@ -73,12 +73,12 @@ def arbre_entree(tmp):
     copier(SRC / "subagents", ent / "subagents")
     regles = ent / "rules"
     regles.mkdir(parents=True)
-    (regles / "00-tugna.md").write_text(
-        '---\nroot: true\ntargets: ["*"]\ndescription: "Règles communes de tugna"\nglobs: ["**/*"]\n---\n'
-        "# %s\n\nRègles de ce plugin : voir les fichiers de ce dossier.\n" % RACINE.name.replace("-build", ""), encoding="utf-8")
+    (regles / "00-videokit.md").write_text(
+        '---\nroot: true\ntargets: ["*"]\ndescription: "Règles communes de videokit"\nglobs: ["**/*"]\n---\n'
+        "# %s\n\nRègles de ce plugin : voir les fichiers de ce dossier.\n" % "videokit", encoding="utf-8")
     for r in sorted(f for d in ("commun", "perso") for f in (EXTRAS / "rules" / d).glob("*.md")):
         corps = r.read_text(encoding="utf-8")
-        desc = "Règle tugna : " + r.stem
+        desc = "Règle videokit : " + r.stem
         (regles / r.name).write_text(
             '---\nroot: false\ntargets: ["*"]\ndescription: "%s"\nglobs: ["**/*"]\n---\n%s' % (desc, corps), encoding="utf-8")
     for p in ent.rglob("*"):
@@ -115,7 +115,7 @@ def ecrire_rapport(dest, comptes):
     for cli in ("agy", "opencode", "codex"):
         lignes.append("| %d workflows | %s | sautée | les workflows sont propres à Claude Code |" % (wf, cli))
         lignes.append("| %d styles de sortie | %s | sautée | le style de sortie est propre à Claude Code |" % (styles, cli))
-        lignes.append("| %d scripts de hooks | %s | sautée | installés par l'installeur d'asif (`asif-hook-bridge`) quand asif et tugna sont actifs |" % (hooks, cli))
+        lignes.append("| %d scripts de hooks | %s | sautée | installés par l'installeur d'agentkit (`asif-hook-bridge`) quand agentkit et videokit sont actifs |" % (hooks, cli))
         lignes.append("| skills imbriquées (`SKILL.md` de sous-dossier) | %s | sautée | rulesync ne lit que `skills/<nom>/SKILL.md` |" % cli)
     lignes += ["| `tools:` et `color:` des agents | agy, opencode, codex | perdus | champs propres à Claude Code |",
                "| tout | Claude Code | aucun écart | copie fidèle de `.rulesync/` |", "",

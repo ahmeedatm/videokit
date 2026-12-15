@@ -1,8 +1,8 @@
 <div align="center">
 
-# tugna
+# videokit
 
-*tugna* (Kabyle): **image**.
+Code name *tugna* (Kabyle): **image**.
 
 **HTML video for coding agents.**
 Compose scenes in HTML, add media, voice and music, render deterministic MP4s, for **Claude Code**,
@@ -15,7 +15,7 @@ Compose scenes in HTML, add media, voice and music, render deterministic MP4s, f
 
 ---
 
-Coding agents are good at HTML and bad at timelines. tugna gives them one skill, `video`, built on
+Coding agents are good at HTML and bad at timelines. videokit gives them one skill, `video`, built on
 [HyperFrames](https://github.com/heygen-com/hyperframes): every scene is an HTML page driven by a paused timeline, so a
 render is frame-exact and repeatable, and the person edits the same files in the preview.
 
@@ -39,15 +39,15 @@ file            captions         checked
 ### Claude Code
 
 ```
-/plugin marketplace add ahmeedatm/tugna
-/plugin install tugna@tugna
+/plugin marketplace add ahmeedatm/videokit
+/plugin install videokit@videokit
 ```
 
 ### Other CLIs
 
 The generated outputs (`agy/`, `opencode/`, `codex/`) can be used directly; `rapport-generation.md` lists what each
-CLI cannot receive. tugna is a companion of [asif](https://github.com/ahmeedatm/asif) and
-[tafat](https://github.com/ahmeedatm/tafat) (design loop).
+CLI cannot receive. videokit is a companion of [agentkit](https://github.com/ahmeedatm/agentkit) and
+[designkit](https://github.com/ahmeedatm/designkit) (design loop).
 
 ## Development
 

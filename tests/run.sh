@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Toutes les suites de tugna : génération à jour, bats (structure, anti-fuite).
+# Toutes les suites de videokit : génération à jour, bats (structure, anti-fuite).
 set -u
 cd "$(dirname "$0")/.."
 code=0

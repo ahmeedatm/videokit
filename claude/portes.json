@@ -2,7 +2,7 @@
   {
     "id": "skill video",
     "type": "skill",
-    "cible": "tugna:video",
+    "cible": "videokit:video",
     "quand": "Faire, éditer, animer ou rendre une vidéo en HTML avec HyperFrames : film de lancement, explicatif, clip vertical, sous-titres, titres, graphiques, médias, voix, musique.",
     "consigne": "Vidéo à produire : charge la skill video",
     "sous_guides": []

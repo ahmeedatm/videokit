@@ -3,8 +3,8 @@
 
 REPO="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
 
-@test "manifestes : plugin et marketplace valides, nom tugna" {
-  python3 -c "import json; d=json.load(open('$REPO/claude/.claude-plugin/plugin.json')); assert d['name']=='tugna'"
+@test "manifestes : plugin et marketplace valides, nom videokit" {
+  python3 -c "import json; d=json.load(open('$REPO/claude/.claude-plugin/plugin.json')); assert d['name']=='videokit'"
   python3 -c "import json; d=json.load(open('$REPO/.claude-plugin/marketplace.json')); assert d['plugins'][0]['source']=='./claude'"
 }
 
@@ -13,8 +13,8 @@ REPO="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
   for f in SKILL.md cli.md registre.md medias.md; do [ -f "$REPO/claude/skills/video/$f" ]; done
 }
 
-@test "porte : une entrée, cible tugna:video" {
-  python3 -c "import json; d=json.load(open('$REPO/claude/portes.json')); assert [e['cible'] for e in d]==['tugna:video']"
+@test "porte : une entrée, cible videokit:video" {
+  python3 -c "import json; d=json.load(open('$REPO/claude/portes.json')); assert [e['cible'] for e in d]==['videokit:video']"
 }
 
 @test "attribution HyperFrames (Apache-2.0) dans NOTICE et le README" {
