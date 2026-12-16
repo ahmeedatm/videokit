@@ -115,7 +115,7 @@ def ecrire_rapport(dest, comptes):
     for cli in ("agy", "opencode", "codex"):
         lignes.append("| %d workflows | %s | sautée | les workflows sont propres à Claude Code |" % (wf, cli))
         lignes.append("| %d styles de sortie | %s | sautée | le style de sortie est propre à Claude Code |" % (styles, cli))
-        lignes.append("| %d scripts de hooks | %s | sautée | installés par l'installeur d'agentkit (`asif-hook-bridge`) quand agentkit et videokit sont actifs |" % (hooks, cli))
+        lignes.append("| %d scripts de hooks | %s | sautée | installés par l'installeur d'agentkit (`agentkit-hook-bridge`) quand agentkit et videokit sont actifs |" % (hooks, cli))
         lignes.append("| skills imbriquées (`SKILL.md` de sous-dossier) | %s | sautée | rulesync ne lit que `skills/<nom>/SKILL.md` |" % cli)
     lignes += ["| `tools:` et `color:` des agents | agy, opencode, codex | perdus | champs propres à Claude Code |",
                "| tout | Claude Code | aucun écart | copie fidèle de `.rulesync/` |", "",

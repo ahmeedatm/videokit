@@ -2,8 +2,6 @@
 
 # videokit
 
-Code name *tugna* (Kabyle): **image**.
-
 **HTML video for coding agents.**
 Compose scenes in HTML, add media, voice and music, render deterministic MP4s, for **Claude Code**,
 **Antigravity (agy)**, **OpenCode** and **Codex**.

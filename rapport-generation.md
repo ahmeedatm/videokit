@@ -6,15 +6,15 @@ Généré par `tools/generer.py` : ne pas éditer. Une fonction absente d'une CL
 |---|---|---|---|
 | 0 workflows | agy | sautée | les workflows sont propres à Claude Code |
 | 0 styles de sortie | agy | sautée | le style de sortie est propre à Claude Code |
-| 0 scripts de hooks | agy | sautée | installés par l'installeur d'agentkit (`asif-hook-bridge`) quand agentkit et videokit sont actifs |
+| 0 scripts de hooks | agy | sautée | installés par l'installeur d'agentkit (`agentkit-hook-bridge`) quand agentkit et videokit sont actifs |
 | skills imbriquées (`SKILL.md` de sous-dossier) | agy | sautée | rulesync ne lit que `skills/<nom>/SKILL.md` |
 | 0 workflows | opencode | sautée | les workflows sont propres à Claude Code |
 | 0 styles de sortie | opencode | sautée | le style de sortie est propre à Claude Code |
-| 0 scripts de hooks | opencode | sautée | installés par l'installeur d'agentkit (`asif-hook-bridge`) quand agentkit et videokit sont actifs |
+| 0 scripts de hooks | opencode | sautée | installés par l'installeur d'agentkit (`agentkit-hook-bridge`) quand agentkit et videokit sont actifs |
 | skills imbriquées (`SKILL.md` de sous-dossier) | opencode | sautée | rulesync ne lit que `skills/<nom>/SKILL.md` |
 | 0 workflows | codex | sautée | les workflows sont propres à Claude Code |
 | 0 styles de sortie | codex | sautée | le style de sortie est propre à Claude Code |
-| 0 scripts de hooks | codex | sautée | installés par l'installeur d'agentkit (`asif-hook-bridge`) quand agentkit et videokit sont actifs |
+| 0 scripts de hooks | codex | sautée | installés par l'installeur d'agentkit (`agentkit-hook-bridge`) quand agentkit et videokit sont actifs |
 | skills imbriquées (`SKILL.md` de sous-dossier) | codex | sautée | rulesync ne lit que `skills/<nom>/SKILL.md` |
 | `tools:` et `color:` des agents | agy, opencode, codex | perdus | champs propres à Claude Code |
 | tout | Claude Code | aucun écart | copie fidèle de `.rulesync/` |
