@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src=".github/icon.svg" alt="videokit logo" width="96">
+
 # videokit
 
 **HTML video for coding agents.**
