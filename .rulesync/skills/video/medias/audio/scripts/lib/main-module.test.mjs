@@ -13,14 +13,14 @@ test("skill CLIs run when invoked through a symlinked skills dir", () => {
   const dir = mkdtempSync(join(tmpdir(), "skills-link-"));
   try {
     symlinkSync(SKILL, join(dir, "video"), "dir");
-    for (const [name, wrong] of [
-      ["heygen-voice.mjs", "not-a-command"],
-      ["carve.mjs", "--not-a-flag"],
+    for (const [name, wrong, usage] of [
+      ["heygen-voice.mjs", "not-a-command", /^usage: heygen-voice\.mjs clone\|delete\|list/],
+      ["carve.mjs", "--not-a-flag", /^unknown flag: --not-a-flag\n\ncarve\.mjs --comp /],
     ]) {
       const script = join(dir, "video/medias/audio/scripts", name);
       const run = spawnSync(process.execPath, [script, wrong], { encoding: "utf8" });
       assert.notEqual(run.status, 0, `${name} exited ${run.status} without running its CLI`);
-      assert.match(run.stderr, /usage|--comp/, name);
+      assert.match(run.stderr, usage, name);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });

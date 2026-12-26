@@ -6,7 +6,13 @@
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
 import { parseArgs } from "node:util";
-import { heygenAuthHeaders, heygenJSON, heygenMessage, loadEnvFromDir } from "./lib/heygen.mjs";
+import {
+  heygenAuthHeaders,
+  heygenJSON,
+  heygenMessage,
+  loadEnvFromDir,
+  voicePages,
+} from "./lib/heygen.mjs";
 import { isMainModule } from "./lib/main-module.mjs";
 
 const MEDIA_TYPES = { ".mp3": "audio/mpeg", ".wav": "audio/wav" };
@@ -35,17 +41,8 @@ async function clone(file, name, headers, { sleep, now }) {
 
 async function list(prefix, headers) {
   const mine = [];
-  const seen = new Set();
-  let token;
-  do {
-    if (token && seen.has(token)) throw new Error(`HeyGen returned page token ${token} twice`);
-    if (token) seen.add(token);
-    const query = new URLSearchParams({ type: "private", limit: "100" });
-    if (token) query.set("token", token);
-    const page = await heygenJSON(`/voices?${query}`, { headers });
-    mine.push(...page.data.filter((v) => (v.name ?? "").startsWith(prefix)));
-    token = page.has_more ? page.next_token : null;
-  } while (token);
+  for await (const voices of voicePages({ type: "private" }, headers))
+    mine.push(...voices.filter((v) => (v.name ?? "").startsWith(prefix)));
   // ponytail: the list response has no created_at, so one GET per match; bounded by the clone limit.
   return Promise.all(
     mine.map(async ({ voice_id, name }) => {

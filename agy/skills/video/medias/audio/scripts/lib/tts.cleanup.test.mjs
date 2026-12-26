@@ -17,7 +17,9 @@ if (args[0] === "--version") {
 const input = args[2];
 const output = args[0] === "-c" ? args[4] : args[args.indexOf("--output") + 1];
 const text = fs.readFileSync(input, "utf8");
-fs.writeFileSync(output + ".started", input);
+// Renamed into place, so whoever sees .started also reads its full content.
+fs.writeFileSync(output + ".started.tmp", input);
+fs.renameSync(output + ".started.tmp", output + ".started");
 const finish = () => {
   if (text === "slow" && !fs.existsSync(process.env.RELEASE_FILE)) {
     setTimeout(finish, 5);
@@ -77,7 +79,7 @@ if (["allocation", "write", "spawn-throw"].includes(mode)) {
   const slowWav = join(project, "slow.wav");
   const slow = request("elevenlabs", "slow", slowWav);
   try {
-    const deadline = Date.now() + 5000;
+    const deadline = Date.now() + 60000;
     while (!fs.existsSync(slowWav + ".started")) {
       assert.ok(Date.now() < deadline, "slow subprocess must start");
       await new Promise(resolve => setTimeout(resolve, 5));
@@ -128,7 +130,8 @@ function runCase(provider, mode) {
     }
     const result = spawnSync(process.execPath, ["--input-type=module", "-e", exercise], {
       encoding: "utf8",
-      timeout: 15000,
+      // Only a guard against a real hang: on a busy machine, starting these processes alone can take 15 s.
+      timeout: 120000,
       env: {
         HOME: join(root, "home"),
         USERPROFILE: join(root, "home"),

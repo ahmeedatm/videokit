@@ -6,6 +6,19 @@ import { basename, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+// PATH holds only the stubs: a parakeet-mlx installed on this machine must not run instead of them.
+function stubEnv(root) {
+  const env = {
+    ...process.env,
+    PATH: join(root, "bin"),
+    HOME: root,
+    HYPERFRAMES_MEDIA_HOME: join(root, "home"),
+    HYPERFRAMES_NO_TELEMETRY: "1",
+  };
+  delete env.HYPERFRAMES_PARAKEET;
+  return env;
+}
+
 // The stub stands in for `npx hyperframes transcribe <in> --dir <dir> ...`: it records its args,
 // writes the CLI's flat array and prints the CLI's --json line naming `cliEngine`.
 function runScript(engine, cliEngine, inputName = "in.wav") {
@@ -23,15 +36,10 @@ function runScript(engine, cliEngine, inputName = "in.wav") {
     const input = join(root, inputName);
     writeFileSync(input, "");
     const script = fileURLToPath(new URL("./transcribe.mjs", import.meta.url));
-    const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, HOME: root };
-    delete env.HYPERFRAMES_PARAKEET;
     const out = execFileSync(
       process.execPath,
       [script, "--input", input, "--engine", engine, "--json"],
-      {
-        encoding: "utf8",
-        env: { ...env, HYPERFRAMES_MEDIA_HOME: join(root, "home"), HYPERFRAMES_NO_TELEMETRY: "1" },
-      },
+      { encoding: "utf8", env: stubEnv(root) },
     );
     return { result: JSON.parse(out.trim()), args: readFileSync(join(root, "args"), "utf8") };
   } finally {
@@ -100,17 +108,7 @@ test(
       const res = spawnSync(
         process.execPath,
         [script, "--input", input, "--engine", "parakeet", "--json"],
-        {
-          encoding: "utf8",
-          env: {
-            ...process.env,
-            HYPERFRAMES_PARAKEET: "",
-            PATH: `${bin}:${process.env.PATH}`,
-            HOME: root,
-            HYPERFRAMES_MEDIA_HOME: join(root, "home"),
-            HYPERFRAMES_NO_TELEMETRY: "1",
-          },
-        },
+        { encoding: "utf8", env: stubEnv(root) },
       );
       assert.equal(res.status, 1);
       assert.match(JSON.parse(res.stdout.trim()).error, /hyperframes models install parakeet/);
