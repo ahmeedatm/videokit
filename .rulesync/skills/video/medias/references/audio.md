@@ -6,7 +6,7 @@ shot), use the shared engine at `medias/audio/scripts/audio.mjs`. It takes a neu
 `.media/audio/{voice,bgm,sfx}`:
 
 ```bash
-node <SKILL_DIR>/audio/scripts/audio.mjs --request ./audio_request.json --out ./audio_meta.json
+node <SKILL_DIR>/medias/audio/scripts/audio.mjs --request ./audio_request.json --out ./audio_meta.json
 ```
 
 - **Request** `{ provider?, voice?, lang?, speed?, tts_model?, style?, lines: [{ id, text, style?, sfx?: [names] }], bgm: { mode?, query?, prompt? } }`: `id` joins each line back to your model; `bgm.mode` = `retrieve | generate | none` (omit for auto). `--only tts,bgm,sfx` runs a subset and merges into an existing `--out`.

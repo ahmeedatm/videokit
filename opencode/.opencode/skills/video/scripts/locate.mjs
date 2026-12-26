@@ -21,7 +21,7 @@
  *        redo step 2/3 with corrected strips. Never skip this.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, copyFileSync } from "node:fs";
+import { existsSync, mkdirSync, copyFileSync, readFileSync } from "node:fs";
 
 const N1 = 9,
   PAD1 = 0.4; // stage 1: strips per axis, padding in STRIP units
@@ -100,12 +100,13 @@ const regionOf = (v, h, n, pad) => [
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
 const out = (o) => console.log(JSON.stringify(o));
 
-// --- tiny arg parsing: locate.mjs <cmd> <img?> --k v ---
+// --- tiny arg parsing: locate.mjs <cmd> <img?> --k v (every option takes a value) ---
 const [cmd, ...rest] = process.argv.slice(2);
-const pos = rest.filter((a) => !a.startsWith("--"));
+const pos = [];
 const opt = {};
 for (let i = 0; i < rest.length; i++)
-  if (rest[i].startsWith("--")) opt[rest[i].slice(2)] = rest[i + 1];
+  if (rest[i].startsWith("--")) opt[rest[i].slice(2)] = rest[++i];
+  else pos.push(rest[i]);
 const img = pos[0];
 
 if (cmd === "overlay") {
@@ -197,7 +198,7 @@ if (cmd === "overlay") {
     process.exit(1);
   }
   const target = pos[1];
-  const b64 = execFileSync("base64", ["-i", img]).toString().replace(/\n/g, "");
+  const b64 = readFileSync(img).toString("base64");
   const mime = img.match(/\.png$/i) ? "image/png" : "image/jpeg";
   const body = {
     contents: [

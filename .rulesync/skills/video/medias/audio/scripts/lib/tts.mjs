@@ -1,6 +1,6 @@
 import { fetchMedia } from "../../../scripts/lib/media-fetch.mjs";
 // tts.mjs — multi-provider TTS for the media audio engine. The provider chain,
-// auto-detected from env, is the one documented in ../SKILL.md:
+// auto-detected from env, is the one documented in medias/audio/references/tts.md:
 //
 //   1. HeyGen (Starfish)  — $HEYGEN_API_KEY / $HYPERFRAMES_API_KEY / ~/.heygen.
 //        Direct v3 REST (NOT `hyperframes tts`, which in the published build is
@@ -18,7 +18,13 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { heygenAuthHeaders, heygenCredential, heygenJSON, heygenMessage } from "./heygen.mjs";
+import {
+  heygenAuthHeaders,
+  heygenCredential,
+  heygenJSON,
+  heygenMessage,
+  voicePages,
+} from "./heygen.mjs";
 import { pythonInvocation } from "./python.mjs";
 import { synthesizeGemini } from "./gemini-tts.mjs";
 import { geminiConfigured } from "./gemini-auth.mjs";
@@ -54,6 +60,24 @@ export function pickProvider(userProvider) {
   return heygenAvailable() ? "heygen" : elevenlabsAvailable() ? "elevenlabs" : "kokoro";
 }
 
+// One key per language, however it is written: "fr", "fr-CA", "fr_FR", "French" and "French (Canada)" → "french".
+function languageKey(language) {
+  let name = String(language ?? "").trim();
+  if (/^[a-z]{2,3}([-_][a-z0-9]+)*$/i.test(name)) {
+    try {
+      name = new Intl.DisplayNames(["en"], { type: "language" }).of(name.split(/[-_]/)[0]);
+    } catch {
+      /* not a language code: compare it as written */
+    }
+  }
+  return name.toLowerCase().split(/\s*[(,/]|\s+-\s+/)[0];
+}
+
+// "Chinese Mandarin" speaks "chinese"; "Western Frisian" does not speak "frisian".
+function speaks(voice, wanted) {
+  return `${languageKey(voice.language)} `.startsWith(`${wanted} `);
+}
+
 // ── voice resolution ──────────────────────────────────────────────────────────
 // HeyGen /v3/voices/speech only accepts STARFISH voice_ids; auto-pick the first
 // English public starfish voice when none is pinned. ElevenLabs/Kokoro have
@@ -69,13 +93,18 @@ export async function resolveVoiceId({ provider, userVoice, lang = "en" }) {
   // heygen — pin a fixed English default so the choice is deterministic. The old
   // "first English voice the API returns" drifts whenever HeyGen re-sorts the
   // public catalog. Marcia (mature, low female). Override with --voice / request.voice.
-  if (lang === "en") return "05f19352e8f74b0392a8f411eba40de1"; // Marcia · English · female
-  // Non-English: no fixed default — fall back to the first matching catalog voice.
-  const payload = await heygenJSON(`/voices?engine=starfish&type=public&limit=50`, {
-    headers: heygenAuthHeaders(),
-  });
-  const voices = payload.data ?? payload.voices ?? [];
-  const pick = voices.find((v) => v.language === "English") ?? voices[0];
+  const wanted = languageKey(lang);
+  if (wanted === "english") return "05f19352e8f74b0392a8f411eba40de1"; // Marcia · English · female
+  // Non-English: no fixed default, so the first catalog voice of that language, on whichever page it is.
+  // No such voice in the whole catalog: the first English one, else the first of all.
+  let english, first;
+  for await (const voices of voicePages({ engine: "starfish", type: "public" }, heygenAuthHeaders())) {
+    const match = voices.find((v) => speaks(v, wanted));
+    if (match) return match.voice_id;
+    english ??= voices.find((v) => speaks(v, "english"));
+    first ??= voices[0];
+  }
+  const pick = english ?? first;
   if (!pick) throw new Error("no public starfish voice to default to — pass --voice");
   return pick.voice_id;
 }

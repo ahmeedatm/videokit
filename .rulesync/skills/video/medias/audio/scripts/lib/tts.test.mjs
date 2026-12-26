@@ -18,6 +18,7 @@ import {
   synthesizeHeygen,
   synthResult,
   pickProvider,
+  resolveVoiceId,
 } from "./tts.mjs";
 
 test("parseFfmpegDurationBanner reads ffmpeg's stderr Duration line", () => {
@@ -227,4 +228,77 @@ test("pickProvider heygen with an unreadable credentials path says to fix that p
     }
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// Serves `pages` as HeyGen's catalog, one per token, and returns resolveVoiceId plus the page tokens it asked for.
+function mockCatalog(t, pages) {
+  const previous = process.env.HEYGEN_API_KEY;
+  process.env.HEYGEN_API_KEY = "test";
+  t.after(() => {
+    if (previous === undefined) delete process.env.HEYGEN_API_KEY;
+    else process.env.HEYGEN_API_KEY = previous;
+  });
+  const tokens = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const token = new URL(url).searchParams.get("token");
+    tokens.push(token);
+    const index = token ? Number(token) : 0;
+    const more = index + 1 < pages.length;
+    return Response.json({
+      data: pages[index].map(([voice_id, language]) => ({ voice_id, language })),
+      has_more: more,
+      next_token: more ? String(index + 1) : null,
+    });
+  });
+  return { tokens, pick: (lang) => resolveVoiceId({ provider: "heygen", lang }) };
+}
+
+const MARCIA = "05f19352e8f74b0392a8f411eba40de1";
+
+for (const [catalog, english, french] of [
+  ["full names", "English", "French"],
+  ["ISO codes", "en", "fr"],
+  ["regional codes", "en-US", "fr-FR"],
+  ["names with a region", "English (US)", "FRENCH (Canada)"],
+  ["names with a bare region", "English US", "French - France"],
+]) {
+  test(`a HeyGen line gets a voice of its language from a catalog of ${catalog}`, async (t) => {
+    const { pick } = mockCatalog(t, [
+      [
+        ["none", null],
+        ["fy-1", "Western Frisian"],
+        ["en-1", english],
+        ["fr-1", french],
+      ],
+    ]);
+    for (const lang of ["fr", "FR", "fr-FR", "fr_CA", "French", " french "])
+      assert.equal(await pick(lang), "fr-1", lang);
+    // No Japanese voice anywhere: the English one.
+    assert.equal(await pick("ja"), "en-1");
+  });
+}
+
+test("every way to ask HeyGen for English gives the pinned voice without reading the catalog", async (t) => {
+  const { pick, tokens } = mockCatalog(t, [[["en-1", "English"]]]);
+  for (const lang of [undefined, "en", "en-US", "English", "english"])
+    assert.equal(await pick(lang), MARCIA, lang);
+  assert.deepEqual(tokens, []);
+});
+
+test("a HeyGen language found only on page 2 is picked, and later pages are not read", async (t) => {
+  const { pick, tokens } = mockCatalog(t, [
+    [["en-1", "English"]],
+    [["fr-1", "French"]],
+    [["fr-2", "French"]],
+  ]);
+  assert.equal(await pick("fr"), "fr-1");
+  assert.deepEqual(tokens, [null, "1"]);
+});
+
+test("a HeyGen language on no page falls back to English, else to the first voice", async (t) => {
+  const { pick, tokens } = mockCatalog(t, [[["de-1", "German"]], [["en-1", "en"]]]);
+  assert.equal(await pick("ja"), "en-1");
+  assert.deepEqual(tokens, [null, "1"]);
+  assert.equal(await mockCatalog(t, [[["de-1", "German"]], []]).pick("ja"), "de-1");
+  await assert.rejects(mockCatalog(t, [[]]).pick("ja"), /pass --voice/);
 });

@@ -54,7 +54,7 @@ CLI cannot receive. videokit is a companion of [agentkit](https://github.com/ahm
 ./install.sh                          # enables the commit hook
 $EDITOR .rulesync/...                 # never edit the generated folders
 python3 tools/generer.py && git add -A && git commit
-tests/run.sh                          # generation up to date, structure, anti-leak
+tests/run.sh                          # generation up to date, structure, anti-leak, script tests (needs bats, rulesync, node; ffmpeg or its tests are skipped)
 ```
 
 ## A note on language

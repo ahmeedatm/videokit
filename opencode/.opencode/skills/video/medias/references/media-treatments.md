@@ -98,7 +98,7 @@ section. Recipes are optional macros, not a closed list of allowed results.
 | Held-frame graphic interruption                          | `Freeze-Frame Cutout`                             |
 | Short exposure-flash transition                          | `Social Flash / Editorial Reveal`                 |
 
-Use `rg -n '^## <heading>$' <SKILL_DIR>/references/media-treatment-recipes.md`,
+Use `rg -n '^## <heading>$' <SKILL_DIR>/medias/references/media-treatment-recipes.md`,
 then read only from that heading to the next `##`. Do not load the entire
 cookbook for one request.
 

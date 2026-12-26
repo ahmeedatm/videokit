@@ -50,7 +50,7 @@ Options:
 Video output uses the source average frame rate as CFR; VFR cadence is normalized.
 
 After processing, register the output with:
-  node resolve.mjs --from <output> --type image|video`);
+  npx hyperframes media-use resolve --from <output> --type image|video`);
   process.exit(0);
 }
 
@@ -59,7 +59,7 @@ try {
   if (args.json) console.log(JSON.stringify({ ok: true, ...result }));
   else {
     console.log(`dithered ${result.input} -> ${result.out} (${result.algorithm})`);
-    console.log(`next: resolve --from ${result.out} --type ${result.type}`);
+    console.log(`next: npx hyperframes media-use resolve --from ${result.out} --type ${result.type}`);
   }
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
@@ -129,11 +129,31 @@ function probe(filePath) {
     throw new Error(`no readable video/image stream: ${filePath}`);
   const fps = usableFrameRate(video.avg_frame_rate) ?? usableFrameRate(video.r_frame_rate) ?? "30";
   return {
-    width: video.width,
-    height: video.height,
+    ...decodedSize(filePath, video),
     fps,
     colorTransfer: video.color_transfer || "",
   };
+}
+
+// ffprobe gives the stored size; FFmpeg decodes turned the way the file asks (phone video, EXIF photo).
+// The header of one decoded PPM frame, "P6\n<width> <height>\n", has the size the frames really have.
+function decodedSize(filePath, stored) {
+  const ppm = execFileSync(
+    "ffmpeg",
+    ["-loglevel", "error", "-nostdin", "-i", filePath, "-map", "0:v:0", "-frames:v", "1"].concat([
+      "-pix_fmt",
+      "rgb24",
+      "-c:v",
+      "ppm",
+      "-f",
+      "image2pipe",
+      "-",
+    ]),
+    { maxBuffer: stored.width * stored.height * 3 + 1024 },
+  );
+  const size = /^P6\s(\d+) (\d+)\s/.exec(ppm.toString("latin1", 0, 32));
+  if (!size) throw new Error(`could not decode a frame: ${filePath}`);
+  return { width: Number(size[1]), height: Number(size[2]) };
 }
 
 function processImage(inputPath, outPath, metadata, options) {
@@ -263,6 +283,9 @@ async function processVideo(inputPath, outPath, metadata, options) {
     "aac",
     "-b:a",
     "192k",
+    // The picture sets the length: pad audio that ends first, drop audio that runs on.
+    "-af",
+    "apad",
     "-shortest",
     "-movflags",
     "+faststart",
@@ -270,6 +293,8 @@ async function processVideo(inputPath, outPath, metadata, options) {
   ]);
   const decoderError = text(decoder.stderr);
   const encoderError = text(encoder.stderr);
+  // Without a listener, writing to an encoder that has stopped kills this process; writeFrame reports it instead.
+  encoder.stdin.on("error", () => {});
   const decoderDone = once(decoder, "close").then(([code]) => code ?? 1);
   const encoderDone = once(encoder, "close").then(([code]) => code ?? 1);
 
@@ -298,8 +323,11 @@ async function processVideo(inputPath, outPath, metadata, options) {
     renameSync(temporary, outPath);
   } catch (error) {
     decoder.kill("SIGKILL");
+    // A closed pipe only says that the encoder stopped; its own message says why.
+    const stopped = ["EPIPE", "ERR_STREAM_DESTROYED"].includes(error.code);
+    const reason = stopped ? (await encoderError).trim() : "";
     encoder.kill("SIGKILL");
-    throw error;
+    throw reason ? new Error(`FFmpeg encode failed: ${reason}`) : error;
   } finally {
     rmSync(temporary, { force: true });
   }

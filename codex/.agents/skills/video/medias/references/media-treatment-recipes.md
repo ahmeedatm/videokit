@@ -777,7 +777,7 @@ Run the exact processor and register its output through the existing media
 ledger/cache:
 
 ```bash
-node <SKILL_DIR>/scripts/dither.mjs \
+node <SKILL_DIR>/medias/scripts/dither.mjs \
   --input .media/videos/video_001.mp4 \
   --out .media/generated/video_001.atkinson.mp4 \
   --algorithm atkinson \

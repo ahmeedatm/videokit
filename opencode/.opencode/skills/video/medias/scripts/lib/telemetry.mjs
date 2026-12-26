@@ -202,12 +202,3 @@ export async function track(event, properties = {}) {
   await identifyAccount(anonId);
   await postEvent(event, properties, anonId);
 }
-
-export function __anonymousIdForTest() {
-  return anonymousId();
-}
-
-export function __resetTelemetryForTest() {
-  identifiedAccount = false;
-  warnedNonDefaultHost = false;
-}

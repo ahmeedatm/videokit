@@ -9,14 +9,14 @@ HyperFrames rend du HTML en vidéo : il avance une timeline en pause image par i
 est identique, et la personne retouche les mêmes fichiers dans l'aperçu (l'appli de bureau HyperFrames,
 jamais « Studio »). À utiliser sauf demande d'un autre outil ou d'un simple enregistrement d'écran.
 
-Sous-guides (chemins relatifs à ce dossier) :
+Sous-guides (chemins relatifs à ce dossier, noté `<SKILL_DIR>` dans les commandes) :
 
 | Besoin | Lire |
 | --- | --- |
 | Commandes `npx hyperframes` : créer, vérifier, voir les images, éditer la timeline, aperçu, rendu, publication, historique, pannes | `cli.md` |
 | Chercher et installer un effet, une transition, un style de sous-titres, un graphique, une carte | `registre.md` |
 | Obtenir ou fabriquer un média : musique, bruitages, images, icônes, logos, voix, avatar, transcription, détourage, étalonnage, mixage | `medias.md` |
-| Installation plugin, mise à jour des skills et de la CLI épinglée | `references/plugin-installation.md`, `references/skill-lifecycle.md` |
+| Mise à jour de la skill et de la CLI épinglée | `references/skill-lifecycle.md` |
 
 Cas voisins : présentation `/slideshow`, source Remotion `/remotion-to-hyperframes`, Figma `/figma`.
 
@@ -119,4 +119,4 @@ L'aperçu édite les balises écrites ; donc :
 | Scènes, attributs, médias, lint ; GSAP, Lottie, 3D, canvas | `references/format.md`, `references/runtimes.md` |
 | Direction visuelle, cadres prêts à l'emploi | `references/look.md`, `assets/frame-presets/` |
 
-Le dossier `scripts/` contient `locate.mjs` (repérer un élément dans une image, voir `references/film.md`), `bake-basemap.mjs` et le lanceur de plugin `plugin-cli.mjs`.
+Le dossier `scripts/` contient `locate.mjs` (repérer un élément dans une image, voir `references/film.md`) et `bake-basemap.mjs` (fond de carte, même guide).

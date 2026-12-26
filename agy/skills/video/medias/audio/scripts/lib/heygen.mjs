@@ -208,6 +208,21 @@ export function heygenMessage(e) {
   }
 }
 
+// Every page of GET /voices for these filters, one array of voices at a time, so a caller can stop early.
+export async function* voicePages(filters, headers) {
+  const seen = new Set();
+  let token;
+  do {
+    if (token && seen.has(token)) throw new Error(`HeyGen returned page token ${token} twice`);
+    if (token) seen.add(token);
+    const query = new URLSearchParams({ ...filters, limit: "100" });
+    if (token) query.set("token", token);
+    const page = await heygenJSON(`/voices?${query}`, { headers });
+    yield page.data ?? page.voices ?? [];
+    token = page.has_more === false ? null : page.next_token;
+  } while (token);
+}
+
 // Download a (presigned) URL to destPath; returns byte length.
 export async function downloadTo(url, destPath) {
   const res = await fetchMedia(url);

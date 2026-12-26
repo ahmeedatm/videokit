@@ -6,11 +6,9 @@ import {
   readdirSync,
   openSync,
   closeSync,
-  writeFileSync,
   rmSync,
   statSync,
 } from "node:fs";
-import { randomBytes } from "node:crypto";
 import { basename, join } from "node:path";
 
 const MANIFEST_FILE = "manifest.jsonl";
@@ -141,12 +139,6 @@ export function findByPrompt(projectDir, prompt, type) {
   );
 }
 
-export function findByEntity(projectDir, entity) {
-  const lower = entity.toLowerCase();
-  const records = currentRecords(projectDir);
-  return records.find((r) => r.entity && r.entity.toLowerCase() === lower) || null;
-}
-
 export function nextId(projectDir, type) {
   const records = readManifest(projectDir);
   const prefix = type;
@@ -208,25 +200,7 @@ export function withMediaLock(projectDir, fn) {
   return withLock(mediaDir(projectDir), fn);
 }
 
-// Atomically allocate the next free id for `type` AND reserve it on disk, so a
-// slow download/copy between allocation and appendRecord can't let a concurrent
-// caller grab the same id (the MU-23 clobber). Under the lock we take the max id
-// across BOTH the manifest and any already-reserved files in the type dir, then
-// O_EXCL-create an empty marker under core's atomic temp name, which Studio's
-// project history skips. Returns { id, localPath, markerPath }.
-export function allocateId(projectDir, type, ext) {
-  mkdirSync(typeDirPath(projectDir, type), { recursive: true });
-  return withMediaLock(projectDir, () => {
-    const id = nextFreeId(projectDir, type);
-    const localPath = `.media/${typeSubdir(type)}/${id}${ext}`;
-    // Same shape as core atomicTempPath: an empty file at the final name would be committed.
-    const markerPath = `${join(projectDir, localPath)}.hf${randomBytes(3).toString("hex")}.tmp`;
-    writeFileSync(markerPath, "", { flag: "wx" }); // durable reservation
-    return { id, localPath, markerPath };
-  });
-}
-
-// Call under the lock: counts recorded ids and ids reserved by a file not yet recorded.
+// Call under the lock: counts recorded ids and ids the hyperframes CLI reserved with a file not yet recorded.
 function nextFreeId(projectDir, type) {
   const re = new RegExp(`^${type}_(\\d+)`);
   let max = 0;
@@ -241,42 +215,4 @@ function nextFreeId(projectDir, type) {
     if (m) max = Math.max(max, parseInt(m[1], 10));
   }
   return `${type}_${String(max + 1).padStart(3, "0")}`;
-}
-
-function reservedFile(projectDir, type, ext) {
-  const allocation = allocateId(projectDir, type, ext);
-  return { ...allocation, fullPath: join(projectDir, allocation.localPath) };
-}
-
-function releaseReservation(reservation, committed) {
-  if (!committed) rmSync(reservation.fullPath, { force: true });
-  rmSync(reservation.markerPath, { force: true });
-}
-
-// A reservation is committed only when populate returns a non-null value.
-// Throwing/rejecting or returning null means no usable asset was produced, so
-// the reservation and any partial asset are released. Keeping this transaction
-// beside allocateId prevents provider/cache/LUT paths from forgetting the rollback.
-export function withReservedFileSync(projectDir, type, ext, populate) {
-  const reservation = reservedFile(projectDir, type, ext);
-  try {
-    const result = populate(reservation);
-    releaseReservation(reservation, result != null);
-    return result;
-  } catch (error) {
-    releaseReservation(reservation, false);
-    throw error;
-  }
-}
-
-export async function withReservedFile(projectDir, type, ext, populate) {
-  const reservation = reservedFile(projectDir, type, ext);
-  try {
-    const result = await populate(reservation);
-    releaseReservation(reservation, result != null);
-    return result;
-  } catch (error) {
-    releaseReservation(reservation, false);
-    throw error;
-  }
 }

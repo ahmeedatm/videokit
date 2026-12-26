@@ -2,9 +2,15 @@
 
 Read this reference when installing or updating skills, diagnosing unexpected skill behavior, or running HyperFrames setup in CI.
 
-For a plugin installation, follow [plugin execution rules](plugin-installation.md); the plugin manager owns updates and every skill is bundled. The commands below apply only to standalone skills.
+This skill ships in the videokit plugin, and the agent's plugin manager updates it. The `hyperframes skills` commands below do not update it: they manage HeyGen's own HyperFrames skills, installed beside it. So:
 
-- **Core set, installed eagerly:** `SKILL.md`, `cli.md`, `registre.md` and `medias.md`.
+- Do not run `skills update` (bare) or `npx skills add` to refresh this skill; use the plugin manager, then reload the session.
+- Set `HYPERFRAMES_SKIP_SKILLS=1` for `init`, unless the person wants HeyGen's skills too.
+- Treat this folder as read-only: outputs and temporary files go in the project or a temporary directory.
+
+HeyGen's skills come in two groups:
+
+- **Core set, installed eagerly** by `init` and by `skills update`.
 - **On demand:** `/figma`, `/slideshow` and `/remotion-to-hyperframes`, installed with `npx hyperframes skills update <name>`.
 
 ## What `init` does

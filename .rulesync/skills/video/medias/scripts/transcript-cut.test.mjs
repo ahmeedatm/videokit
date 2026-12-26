@@ -339,3 +339,34 @@ test("a kept range starting on a 30 fps frame keeps that frame", { skip: !HAS_FF
   );
   assert.equal(frames, 88, `expected 88 frames, got ${frames}`);
 });
+
+test(
+  "keeps the footage that runs on after the last transcribed word",
+  { skip: !HAS_FFMPEG },
+  (t) => {
+    const { dir, cleanup } = fixture();
+    t.after(cleanup);
+    const source = join(dir, "source.wav");
+    execFileSync("ffmpeg", ["-loglevel", "error", "-f", "lavfi", "-i", "sine=duration=4", source]);
+    const transcript = join(dir, "transcript.json");
+    writeFileSync(
+      transcript,
+      JSON.stringify([
+        { text: "um", start: 0.5, end: 1 },
+        { text: "hello", start: 1, end: 2 },
+      ]),
+    );
+    const edit = ["--input", source, "--transcript", transcript, "--remove-fillers", "um"];
+    const kept = [
+      { start: 0, end: 0.5 },
+      { start: 1, end: 4 },
+    ];
+
+    const plan = run([...edit, "--plan"]);
+    assert.deepEqual(JSON.parse(plan.stdout), kept, plan.stderr);
+
+    const cut = run([...edit, "--out", join(dir, "out.wav"), "--json"]);
+    assert.equal(cut.status, 0, cut.stderr || cut.stdout);
+    assert.deepEqual(JSON.parse(cut.stdout).segments, kept);
+  },
+);

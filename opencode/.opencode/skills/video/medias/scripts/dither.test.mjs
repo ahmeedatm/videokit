@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -173,4 +173,64 @@ test("rejects tagged PQ or HLG instead of silently producing SDR", { skip: !HAS_
   const result = run(["--input", input, "--out", join(dir, "wrong.mp4")]);
   assert.equal(result.status, 1);
   assert.match(JSON.parse(result.stdout).error, /HDR arib-std-b67 input is not supported/);
+});
+
+function videoStream(path) {
+  const probe = execFileSync(
+    "ffprobe",
+    ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,nb_frames"]
+      .concat(["-of", "json", "--", path]),
+    { encoding: "utf8" },
+  );
+  return JSON.parse(probe).streams[0];
+}
+
+test("keeps every frame of a video whose audio ends first", { skip: !HAS_FFMPEG }, (t) => {
+  const { dir, cleanup } = fixture();
+  t.after(cleanup);
+  const input = join(dir, "source.mp4");
+  const output = join(dir, "dithered.mp4");
+  // Frames this size outgrow the pipe buffer, so an encoder that stops with the audio is written to after it exits.
+  ffmpeg(["-f", "lavfi", "-i", "testsrc2=size=160x90:rate=30:duration=4"].concat(
+    ["-f", "lavfi", "-i", "sine=duration=1", "-pix_fmt", "yuv420p", input],
+  ));
+
+  const result = run(["--input", input, "--out", output]);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.equal(videoStream(output).nb_frames, "120");
+});
+
+test("keeps a phone video upright", { skip: !HAS_FFMPEG }, (t) => {
+  const { dir, cleanup } = fixture();
+  t.after(cleanup);
+  const landscape = join(dir, "landscape.mp4");
+  const portrait = join(dir, "portrait.mp4");
+  const output = join(dir, "dithered.mp4");
+  ffmpeg(["-f", "lavfi", "-i", "testsrc2=size=160x90:rate=5:duration=1"].concat(
+    ["-pix_fmt", "yuv420p", landscape],
+  ));
+  // A phone stores landscape frames plus a rotation, and every player turns them.
+  ffmpeg(["-display_rotation", "90", "-i", landscape, "-c", "copy", portrait]);
+
+  const result = run(["--input", portrait, "--out", output]);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const { width, height } = videoStream(output);
+  assert.deepEqual([width, height], [90, 160]);
+});
+
+// Root writes anywhere, so the folder below would refuse nothing.
+const CAN_REFUSE = HAS_FFMPEG && process.platform !== "win32" && process.getuid() !== 0;
+test("reports why the encoder stopped, without crashing", { skip: !CAN_REFUSE }, (t) => {
+  const { dir, cleanup } = fixture();
+  t.after(cleanup);
+  const input = join(dir, "source.mp4");
+  const locked = join(dir, "locked");
+  ffmpeg(["-f", "lavfi", "-i", "testsrc2=size=160x90:rate=30:duration=2"].concat(
+    ["-pix_fmt", "yuv420p", input],
+  ));
+  mkdirSync(locked, { mode: 0o555 });
+
+  const result = run(["--input", input, "--out", join(locked, "dithered.mp4")]);
+  assert.equal(result.status, 1);
+  assert.match(JSON.parse(result.stdout).error, /^FFmpeg encode failed: .*Permission denied/s);
 });
