@@ -11,7 +11,7 @@ import {
   rmSync,
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { basename, extname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { parseArgs, stripVTControlCharacters } from "node:util";
 import { mergeTokensToWords } from "./lib/parakeet-words.mjs";
 import { track } from "./lib/telemetry.mjs";
@@ -63,9 +63,8 @@ if (!existsSync(inputPath)) {
   console.error(`error: input not found: ${inputPath}`);
   process.exit(2);
 }
-const outPath = resolve(
-  args.out || `${inputPath.slice(0, -extname(inputPath).length)}.transcribe.json`,
-);
+const inputStem = basename(inputPath, extname(inputPath));
+const outPath = resolve(args.out || join(dirname(inputPath), `${inputStem}.transcribe.json`));
 
 // Locate the parakeet-mlx runner the same way the CLI does: env override, then
 // the documented ~/.venvs/parakeet install, then PATH. Checking the venv (not
@@ -113,7 +112,7 @@ function runParakeet(runner) {
       [inputPath, "--model", args.model, "--output-format", "json", "--output-dir", workDir],
       { stdio: ["ignore", "pipe", "pipe"], timeout: 1_800_000 },
     );
-    const jsonPath = join(workDir, `${basename(inputPath, extname(inputPath))}.json`);
+    const jsonPath = join(workDir, `${inputStem}.json`);
     if (!existsSync(jsonPath)) throw new Error("parakeet produced no JSON");
     const merged = mergeTokensToWords(JSON.parse(readFileSync(jsonPath, "utf8")));
     atomicWrite(outPath, JSON.stringify(merged, null, 2));

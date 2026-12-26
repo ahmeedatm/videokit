@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -218,13 +218,19 @@ test("keeps a phone video upright", { skip: !HAS_FFMPEG }, (t) => {
   assert.deepEqual([width, height], [90, 160]);
 });
 
-test("reports why the encoder refused a video", { skip: !HAS_FFMPEG }, (t) => {
+// Root writes anywhere, so the folder below would refuse nothing.
+const CAN_REFUSE = HAS_FFMPEG && process.platform !== "win32" && process.getuid() !== 0;
+test("reports why the encoder stopped, without crashing", { skip: !CAN_REFUSE }, (t) => {
   const { dir, cleanup } = fixture();
   t.after(cleanup);
-  const input = join(dir, "odd.mkv");
-  ffmpeg(["-f", "lavfi", "-i", "testsrc2=size=161x91:rate=30:duration=2", "-c:v", "ffv1", input]);
+  const input = join(dir, "source.mp4");
+  const locked = join(dir, "locked");
+  ffmpeg(["-f", "lavfi", "-i", "testsrc2=size=160x90:rate=30:duration=2"].concat(
+    ["-pix_fmt", "yuv420p", input],
+  ));
+  mkdirSync(locked, { mode: 0o555 });
 
-  const result = run(["--input", input, "--out", join(dir, "dithered.mp4")]);
+  const result = run(["--input", input, "--out", join(locked, "dithered.mp4")]);
   assert.equal(result.status, 1);
-  assert.match(JSON.parse(result.stdout).error, /FFmpeg encode failed: .*divisible by 2/s);
+  assert.match(JSON.parse(result.stdout).error, /^FFmpeg encode failed: .*Permission denied/s);
 });

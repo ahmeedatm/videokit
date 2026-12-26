@@ -42,7 +42,8 @@ Options:
   --cut-silence       Remove inter-word gaps longer than this many seconds
   --keep              Inverse mode: direct kept ranges, mutually exclusive with removal
   --copy              Use stream copy for faster, keyframe-snapped cuts
-  --plan              Print kept segment JSON and exit without ffmpeg
+  --plan              Print kept segment JSON and exit without encoding. Pass --input too:
+                      without it, everything after the last transcribed word counts as cut
   --out               Output file
   --json              Output JSON status
   --help, -h          Show this help`);
@@ -67,7 +68,11 @@ try {
 function run() {
   if (!args.transcript) throw new Error("--transcript is required");
   const transcript = JSON.parse(readFileSync(resolve(args.transcript), "utf8"));
+  // Without the source, the last word is the only end known; with it, what follows that word is kept.
+  const inputPath = args.input && resolve(args.input);
+  const totalSeconds = inputPath && probeDuration(inputPath);
   const segments = compileCutList(transcript, {
+    duration: totalSeconds,
     remove: args.remove,
     removeWords: args["remove-words"],
     removeFillers: args["remove-fillers"],
@@ -80,16 +85,14 @@ function run() {
     return;
   }
 
-  if (!args.input || !args.out)
+  if (!inputPath || !args.out)
     throw new Error("--input and --out are required unless --plan is set");
   if (segments.length === 0) throw new Error("cut list has no kept segments");
 
-  const inputPath = resolve(args.input);
   const outPath = resolve(args.out);
   mkdirSync(dirname(outPath), { recursive: true });
   const tmpDir = mkdtempSync(join(tmpdir(), "media-use-cut-"));
   const keptSeconds = sumDurations(segments);
-  const totalSeconds = probeDuration(inputPath);
 
   try {
     const parts = segments.map((segment, index) => {
@@ -178,7 +181,7 @@ function run() {
       totalSeconds,
     )}s)`,
   );
-  console.log(`next: resolve --from ${outPath} --type <type>`);
+  console.log(`next: npx hyperframes media-use resolve --from ${outPath} --type <type>`);
 }
 
 function cutSegment(inputPath, segment, outPath, copy, fade) {
@@ -215,29 +218,17 @@ function cutSegment(inputPath, segment, outPath, copy, fade) {
   execFileSync("ffmpeg", argv, { stdio: "ignore" });
 }
 
-// Codec set per output container. Audio-only outputs must not get the
-// video-centric aac/x264 set (aac inside .wav breaks timing entirely).
+// Audio-only outputs must not get the video codec set (aac inside .wav breaks timing entirely).
 function isAudioOnly(filePath) {
   return [".wav", ".mp3", ".m4a", ".aac", ".flac"].includes(extname(filePath).toLowerCase());
 }
 
+// Codec for each isAudioOnly container.
 function encodeArgsFor(ext) {
   if (ext === ".wav") return ["-c:a", "pcm_s16le"];
   if (ext === ".mp3") return ["-c:a", "libmp3lame", "-q:a", "2"];
   if (ext === ".m4a" || ext === ".aac") return ["-c:a", "aac"];
-  if (ext === ".flac") return ["-c:a", "flac"];
-  return [
-    "-c:v",
-    "libx264",
-    "-preset",
-    "veryfast",
-    "-crf",
-    "18",
-    "-c:a",
-    "aac",
-    "-movflags",
-    "+faststart",
-  ];
+  return ["-c:a", "flac"];
 }
 
 function probeDuration(filePath) {
