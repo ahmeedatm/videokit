@@ -31,3 +31,8 @@ REPO="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
   run git -C "$REPO" grep -nE 'asif:video' -- . ':!tests/structure.bats'
   [ "$status" -eq 1 ] || { echo "$output"; false; }
 }
+
+@test "guides : tout chemin cité existe dans la skill" {
+  run python3 "$REPO/tests/liens.py"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+}

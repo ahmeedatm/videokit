@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 // The stub stands in for `npx hyperframes transcribe <in> --dir <dir> ...`: it records its args,
 // writes the CLI's flat array and prints the CLI's --json line naming `cliEngine`.
-function runScript(engine, cliEngine) {
+function runScript(engine, cliEngine, inputName = "in.wav") {
   const root = mkdtempSync(join(tmpdir(), "media-use-transcribe-"));
   try {
     const bin = join(root, "bin");
@@ -20,7 +20,7 @@ function runScript(engine, cliEngine) {
         `echo '{"ok":true,"engine":"${cliEngine}"}'\n`,
     );
     chmodSync(join(bin, "npx"), 0o755);
-    const input = join(root, "in.wav");
+    const input = join(root, inputName);
     writeFileSync(input, "");
     const script = fileURLToPath(new URL("./transcribe.mjs", import.meta.url));
     const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, HOME: root };
@@ -47,6 +47,15 @@ test(
     assert.match(args, /--engine whisper --json/);
     assert.equal(result.words, 2);
     assert.equal(result.engine, "whisper");
+  },
+);
+
+test(
+  "an input without an extension names its transcript after itself",
+  { skip: process.platform === "win32" },
+  () => {
+    const { result } = runScript("whisper", "whisper", "talk");
+    assert.equal(basename(result.out), "talk.transcribe.json");
   },
 );
 

@@ -18,6 +18,7 @@ import {
   synthesizeHeygen,
   synthResult,
   pickProvider,
+  resolveVoiceId,
 } from "./tts.mjs";
 
 test("parseFfmpegDurationBanner reads ffmpeg's stderr Duration line", () => {
@@ -227,4 +228,24 @@ test("pickProvider heygen with an unreadable credentials path says to fix that p
     }
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("a HeyGen line in another language gets a voice of that language", async (t) => {
+  const previous = process.env.HEYGEN_API_KEY;
+  process.env.HEYGEN_API_KEY = "test";
+  t.after(() => {
+    if (previous === undefined) delete process.env.HEYGEN_API_KEY;
+    else process.env.HEYGEN_API_KEY = previous;
+  });
+  const voices = [
+    { voice_id: "de-1", language: "German" },
+    { voice_id: "en-1", language: "English" },
+    { voice_id: "fr-1", language: "French" },
+  ];
+  t.mock.method(globalThis, "fetch", async () => Response.json({ data: voices }));
+  const pick = (lang) => resolveVoiceId({ provider: "heygen", lang });
+  assert.equal(await pick("fr"), "fr-1");
+  assert.equal(await pick("fr-CA"), "fr-1");
+  // No Japanese voice in the catalog page: the English one, as before.
+  assert.equal(await pick("ja"), "en-1");
 });
