@@ -3,10 +3,10 @@
 // BGM + SFX. Callers do NOT vendor a copy: they write a neutral
 // `audio_request.json` (mapping their storyboard/scenes into it) and call:
 //
-//   node <MEDIA_DIR>/scripts/audio.mjs --request ./audio_request.json --hyperframes . --out ./audio_meta.json
+//   node <SKILL_DIR>/medias/audio/scripts/audio.mjs --request ./audio_request.json --hyperframes . --out ./audio_meta.json
 //
 // TTS and BGM degrade on ONE switch — whether HeyGen is configured (credential
-// present, NOT the CLI). SFX needs no credential. This mirrors ../SKILL.md:
+// present, NOT the CLI). SFX needs no credential. The order:
 //
 //   TTS : HeyGen REST → ElevenLabs → Kokoro (CLI)
 //   BGM : HeyGen retrieve  → (no credential) Lyria/MusicGen generate

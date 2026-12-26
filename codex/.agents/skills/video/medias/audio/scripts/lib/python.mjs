@@ -70,8 +70,3 @@ export function pythonCommand() {
 export function pythonInvocation(extraArgs, prefix = pythonCommand()) {
   return { cmd: prefix[0], args: [...prefix.slice(1), ...extraArgs] };
 }
-
-/** Test-only: clear the cached resolution so a test can re-probe. */
-export function _resetPythonCommandCacheForTests() {
-  cached = null;
-}

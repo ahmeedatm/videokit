@@ -72,7 +72,7 @@ Sierra variant. These are sequential error-diffusion algorithms, not the
 realtime Bayer `effects.dither` shader.
 
 ```bash
-node <SKILL_DIR>/scripts/dither.mjs \
+node <SKILL_DIR>/medias/scripts/dither.mjs \
   --input source.mp4 \
   --out source.atkinson.mp4 \
   --algorithm atkinson \
@@ -110,7 +110,7 @@ engine directly.
 
 ```bash
 # install once: uv venv ~/.venvs/parakeet && VIRTUAL_ENV=~/.venvs/parakeet uv pip install parakeet-mlx
-node <SKILL_DIR>/scripts/transcribe.mjs --input talk.mp4 --out talk.transcribe.json
+node <SKILL_DIR>/medias/scripts/transcribe.mjs --input talk.mp4 --out talk.transcribe.json
 
 # the hyperframes CLI runs Parakeet on macOS, Linux and Windows once it is installed:
 npx hyperframes models install parakeet                 # once, ~640 MB, ask the user first
@@ -134,7 +134,7 @@ agent cut decisions into exact kept segments. It is provided even though the res
 of this file is guidance-only.
 
 ```bash
-node <SKILL_DIR>/scripts/transcript-cut.mjs \
+node <SKILL_DIR>/medias/scripts/transcript-cut.mjs \
   --input talk.mp4 \
   --transcript talk.transcribe.json \
   --remove "12.41-15.02,88.3-91.7" \
@@ -142,10 +142,11 @@ node <SKILL_DIR>/scripts/transcript-cut.mjs \
   --cut-silence 0.8 \
   --out talk.cut.mp4
 
-resolve --from talk.cut.mp4 --type video
+npx hyperframes media-use resolve --from talk.cut.mp4 --type video
 ```
 
-Use `--plan` first when you want to inspect the kept segment JSON before encoding.
+Use `--plan` first when you want to inspect the kept segment JSON before encoding. Keep `--input` on that call: it
+gives the real duration, and without it everything after the last transcribed word counts as cut.
 
 ## Ducking (declare in-composition / bake for export)
 
@@ -155,7 +156,7 @@ the source file stays untouched. Lane times are clip-local, so pass
 `--composition` to let the script subtract the element's `data-start`.
 
 ```bash
-node <SKILL_DIR>/scripts/audio-duck.mjs \
+node <SKILL_DIR>/medias/scripts/audio-duck.mjs \
   --meta audio_meta.json \
   --target "#bgm" \
   --composition index.html

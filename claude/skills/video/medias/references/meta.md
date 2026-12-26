@@ -4,7 +4,7 @@ Maintainer-facing reference. Nothing here changes how you resolve or operate on 
 
 ## What it owns (the gaps HyperFrames leaves)
 
-HyperFrames owns media _playback_; media-use owns everything else. Each row is enforced by `packages/cli/src/media-use/lib/coverage.test.mjs` so the claim can't rot.
+HyperFrames owns media _playback_; media-use owns everything else.
 
 | HyperFrames gap                            | media-use owns it via                                                                                                                                                                                                                                    |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

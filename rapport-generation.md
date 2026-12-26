@@ -19,4 +19,4 @@ Généré par `tools/generer.py` : ne pas éditer. Une fonction absente d'une CL
 | `tools:` et `color:` des agents | agy, opencode, codex | perdus | champs propres à Claude Code |
 | tout | Claude Code | aucun écart | copie fidèle de `.rulesync/` |
 
-Fichiers générés : agy 225, opencode 224, codex 224.
+Fichiers générés : agy 216, opencode 215, codex 215.

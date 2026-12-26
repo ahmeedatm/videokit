@@ -122,8 +122,8 @@ function runParakeet(runner) {
   }
 }
 
-// The hyperframes CLI (its Parakeet, else whisper.cpp built on first use — see
-// SKILL.md): writes transcript.json into --dir; relocate to --out.
+// The hyperframes CLI (its Parakeet, else whisper.cpp built on first
+// use): writes transcript.json into --dir; relocate to --out.
 function runCli(cliEngine) {
   const workDir = mkdtempSync(join(tmpdir(), "media-use-whisper-"));
   try {
